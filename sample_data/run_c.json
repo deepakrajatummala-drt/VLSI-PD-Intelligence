@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "data_origin": "SYNTHETIC",
+  "project": {
+    "name": "DEMO_SOC",
+    "run_id": "run_c",
+    "technology_nm": 28,
+    "stage": "Post Route",
+    "clock_period_ns": 1.0
+  },
+  "area": {
+    "standard_cells": 82000,
+    "macros": 24,
+    "buffers": 4200,
+    "inverters": 3100,
+    "standard_cell_area_um2": 124000,
+    "macro_area_um2": 76000,
+    "total_area_um2": 200000,
+    "placement_density_percent": 88
+  },
+  "timing": {
+    "setup": {
+      "wns_ns": -0.18,
+      "tns_ns": -51.84,
+      "violating_paths": 720,
+      "total_paths": 18000
+    },
+    "hold": {
+      "wns_ns": -0.048,
+      "tns_ns": -1.8432,
+      "violating_paths": 96,
+      "total_paths": 18000
+    }
+  },
+  "power": {
+    "internal_mw": 91.85,
+    "switching_mw": 58.45,
+    "leakage_mw": 16.7,
+    "total_mw": 167
+  },
+  "clocks": [
+    {
+      "name": "core_clk",
+      "period_ns": 1.0,
+      "skew_ns": 0.088,
+      "latency_ns": 0.25
+    },
+    {
+      "name": "bus_clk",
+      "period_ns": 2.0,
+      "skew_ns": 0.075,
+      "latency_ns": 0.32
+    }
+  ],
+  "physical": {
+    "routing_overflow_percent": 2.6,
+    "router_drc_violations": 27,
+    "unplaced_instances": 0
+  },
+  "verification": {
+    "independent_signoff_verified": false,
+    "tapeout_approval": false,
+    "actual_llm_inference": false
+  }
+}

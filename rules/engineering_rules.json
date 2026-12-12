@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "rule_set": "Generic Demonstration Rules",
+  "version": "1.0.0",
+  "qualification": "ILLUSTRATIVE_ONLY",
+  "timing": {
+    "setup_critical_wns_ps": -100,
+    "hold_critical_wns_ps": -50,
+    "closure_wns_ps": 0
+  },
+  "placement": {
+    "density_warning_percent": 75,
+    "density_critical_percent": 85
+  },
+  "clock": {
+    "skew_warning_percent": 10,
+    "skew_critical_percent": 20
+  },
+  "routing": {
+    "overflow_warning_percent": 1,
+    "overflow_critical_percent": 5
+  },
+  "drc": {
+    "warning_count": 1,
+    "critical_count": 10
+  },
+  "area": {
+    "macro_warning_percent": 40,
+    "macro_critical_percent": 60,
+    "buffer_inverter_warning_percent": 15,
+    "buffer_inverter_critical_percent": 25
+  }
+}
