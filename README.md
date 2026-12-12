@@ -1,5 +1,44 @@
 # VLSI Physical Design Intelligence Platform
 
+## Live Interactive Dashboard
+
+[Launch Live Dashboard](https://deepakrajatummala-drt.github.io/VLSI-PD-Intelligence/)
+
+## Engineering Results
+
+| Metric | Run A | Run B | Run C |
+|---|---:|---:|---:|
+| Technology | 28 nm | 28 nm | 28 nm |
+| Placement Density | 62% | 74% | 88% |
+| Setup WNS | +45 ps | -35 ps | -180 ps |
+| Hold WNS | +18 ps | -12 ps | -48 ps |
+| Total Power | 120 mW | 138 mW | 167 mW |
+| Router DRC | 0 | 3 | 27 |
+| Critical Findings | 0 | 0 | 3 |
+| High Findings | 0 | 3 | 2 |
+| Total Actions | 7 | 10 | 12 |
+
+## System Architecture
+
+    Synthetic Design Data
+            |
+    Data Validation
+            |
+    Metric Extraction
+            |
+    Engineering Rule Engine
+            |
+    Timing | Area | Power | Clock | Physical
+            |
+    Unified Engineering Intelligence
+            |
+    Design Readiness and Action Plan
+            |
+    Excel Report | HTML Dashboard | AI Context
+
+All results represent synthetic demonstration scenarios.
+
+
 An independent AI-ready engineering analytics platform for VLSI Physical Design.
 
 ## Project Highlights
