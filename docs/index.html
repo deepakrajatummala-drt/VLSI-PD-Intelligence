@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLSI Physical Design Intelligence</title>
+
+<style>
+:root {
+    --bg: #080f1c;
+    --panel: #111c2e;
+    --border: #26364d;
+    --text: #e5edf7;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --red: #f87171;
+    --orange: #fb923c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+    line-height: 1.5;
+}
+
+header {
+    padding: 36px 5%;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(120deg,#111c2e,#080f1c);
+}
+
+h1 { font-size: clamp(25px,4vw,38px); margin: 8px 0; }
+h2 { font-size: 20px; margin: 0 0 18px; }
+p { color: var(--muted); }
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+main {
+    max-width: 1600px;
+    margin: auto;
+    padding: 25px 5%;
+}
+
+.notice {
+    padding: 14px;
+    border: 1px solid #665322;
+    background: #292313;
+    color: #fde68a;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+select, input {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.panel, .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+}
+
+.panel { margin-bottom: 22px; }
+.two-col .panel { margin-bottom: 0; }
+
+.kpi-label {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.kpi-value {
+    font-size: 30px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.kpi-note { color: var(--muted); font-size: 12px; }
+
+.PASS, .MET, .P2 { color: var(--green); }
+.CRITICAL, .P0, .VIOLATED { color: var(--red); }
+.HIGH, .P1 { color: var(--orange); }
+.INFO { color: var(--accent); }
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+th {
+    color: var(--muted);
+    background: #0d1727;
+    white-space: nowrap;
+}
+
+tr:hover td { background: #16243a; }
+
+.bar-track {
+    background: #26364d;
+    border-radius: 4px;
+    height: 12px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0 6px;
+    font-size: 13px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+details summary {
+    cursor: pointer;
+    color: var(--accent);
+}
+
+details p {
+    color: var(--text);
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+footer {
+    padding: 30px 5%;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width:600px) {
+    main { padding: 18px 3%; }
+    .panel { padding: 14px; }
+    .kpi-value { font-size: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="eyebrow">SEMICONDUCTOR ENGINEERING PORTFOLIO</div>
+<h1>Physical Design Intelligence</h1>
+<p>Multi-run engineering analytics and optimization planning</p>
+</header>
+
+<main>
+
+<div class="notice">
+SYNTHETIC DEMONSTRATION — Illustrative engineering rules.
+No proprietary design data, actual LLM inference,
+independent signoff or tapeout approval.
+</div>
+
+<div class="toolbar">
+<label for="runSelect">Select design run:</label>
+<select id="runSelect"></select>
+<span id="readiness"></span>
+</div>
+
+<div class="grid" id="kpis"></div>
+
+<div class="two-col">
+<section class="panel">
+<h2>Engineering Severity</h2>
+<div id="severityChart"></div>
+</section>
+
+<section class="panel">
+<h2>Power Distribution</h2>
+<div id="powerChart"></div>
+</section>
+</div>
+
+<section class="panel">
+<h2>Multi-Run Design Comparison</h2>
+<div class="table-wrap" id="comparison"></div>
+</section>
+
+<div class="two-col">
+<section class="panel">
+<h2>Placement Density Comparison</h2>
+<div id="densityChart"></div>
+</section>
+
+<section class="panel">
+<h2>Total Power Comparison</h2>
+<div id="powerComparison"></div>
+</section>
+</div>
+
+<section class="panel">
+<h2>Timing Analysis</h2>
+<div class="table-wrap" id="timing"></div>
+</section>
+
+<section class="panel">
+<h2>Clock Analysis</h2>
+<div class="table-wrap" id="clocks"></div>
+</section>
+
+<section class="panel">
+<h2>Physical Implementation</h2>
+<div class="table-wrap" id="physical"></div>
+</section>
+
+<section class="panel">
+<h2>Engineering Findings</h2>
+
+<div class="filters">
+<select id="severityFilter">
+<option value="ALL">All Severities</option>
+<option value="CRITICAL">Critical</option>
+<option value="HIGH">High</option>
+<option value="INFO">Information</option>
+<option value="PASS">Pass</option>
+</select>
+
+<input id="search" placeholder="Search findings...">
+</div>
+
+<div class="table-wrap" id="findings"></div>
+</section>
+
+<section class="panel">
+<h2>Optimization Action Plan</h2>
+
+<div class="filters">
+<select id="priorityFilter">
+<option value="ALL">All Priorities</option>
+<option value="P0">P0 — Critical</option>
+<option value="P1">P1 — High</option>
+<option value="P2">P2 — Verification</option>
+</select>
+</div>
+
+<div class="table-wrap" id="actions"></div>
+</section>
+
+<section class="panel">
+<h2>Data Provenance and Limitations</h2>
+<div class="table-wrap" id="provenance"></div>
+</section>
+
+</main>
+
+<footer>
+VLSI Physical Design Intelligence |
+Independent synthetic-data portfolio project |
+Deterministic rule-based analysis
+</footer>
+
+<script id="dashboard-data" type="application/json">
+[{"report": {"schema_version": "1.0", "report_type": "unified_engineering_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_a", "stage": "Post Route", "technology_nm": 28, "analysis_status": "COMPLETE", "screening_status": "NO SCREENING ISSUES", "source_provenance": {"input_sha256": "2a245bb8569b72d1644fa2e4da6b1f204113ebbc047e0003705d150081d4dda4", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "rule_version": "1.0.0", "rule_qualification": "ILLUSTRATIVE_ONLY"}, "design_metrics": {"data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_a", "technology_nm": 28, "stage": "Post Route", "clock_period_ns": 1.0, "frequency_mhz": 1000.0, "standard_cells": 82000, "macros": 24, "total_instances": 82024, "buffers": 4200, "inverters": 3100, "standard_cell_area_um2": 124000, "macro_area_um2": 76000, "total_area_um2": 200000, "macro_area_percent": 38.0, "buffer_inverter_percent": 8.9024, "placement_density_percent": 62, "setup_wns_ns": 0.045, "setup_wns_ps": 45.0, "setup_tns_ns": 0.0, "setup_violating_paths": 0, "setup_total_paths": 18000, "setup_violation_percent": 0.0, "setup_status": "MET", "hold_wns_ns": 0.018, "hold_wns_ps": 18.0, "hold_tns_ns": 0.0, "hold_violating_paths": 0, "hold_total_paths": 18000, "hold_violation_percent": 0.0, "hold_status": "MET", "internal_power_mw": 66.0, "internal_power_percent": 55.0, "switching_power_mw": 42.0, "switching_power_percent": 35.0, "leakage_power_mw": 12.0, "leakage_power_percent": 10.0, "total_power_mw": 120, "clock_count": 2, "clocks": [{"name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ns": 0.062, "skew_ps": 62.0, "latency_ns": 0.25, "skew_percent": 6.2}, {"name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ns": 0.075, "skew_ps": 75.0, "latency_ns": 0.32, "skew_percent": 3.75}], "max_clock_skew_ps": 75.0, "max_clock_skew_percent": 6.2, "routing_overflow_percent": 0.0, "router_drc_violations": 0, "unplaced_instances": 0, "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "domain_intelligence": {"timing": {"schema_version": "1.0", "report_type": "timing_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_a", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "timing_status": "MET", "total_observations": 2, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "INFO": 0, "PASS": 2}, "observations": [{"finding_id": "TIMING_SETUP", "category": "Timing", "mode": "setup", "title": "Setup Timing Requirements Met", "status": "MET", "severity": "PASS", "priority": null, "evidence": {"wns_ps": 45.0, "tns_ns": 0.0, "violating_paths": 0, "total_paths": 18000, "violation_percent": 0.0, "critical_threshold_ps": -100}, "recommendations": ["Preserve timing margin during later changes.", "Verify all applicable modes and corners."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "TIMING_HOLD", "category": "Timing", "mode": "hold", "title": "Hold Timing Requirements Met", "status": "MET", "severity": "PASS", "priority": null, "evidence": {"wns_ps": 18.0, "tns_ns": 0.0, "violating_paths": 0, "total_paths": 18000, "violation_percent": 0.0, "critical_threshold_ps": -50}, "recommendations": ["Preserve timing margin during later changes.", "Verify all applicable modes and corners."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "area_power": {"schema_version": "1.0", "report_type": "area_power_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_a", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "area_summary": {"total_area_um2": 200000, "standard_cell_area_um2": 124000, "macro_area_um2": 76000, "macro_area_percent": 38.0, "buffer_inverter_percent": 8.9024, "placement_density_percent": 62}, "power_summary": {"total_power_mw": 120, "components_mw": {"internal": 66.0, "switching": 42.0, "leakage": 12.0}, "dominant_component": "internal", "power_budget_verified": false}, "total_observations": 4, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "INFO": 1, "PASS": 3}, "observations": [{"finding_id": "AREA_DENSITY", "category": "Placement", "title": "Placement Density Screening", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 62, "warning_percent": 75, "critical_percent": 85}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "AREA_MACRO", "category": "Area", "title": "Macro Area Contribution", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 38.0, "warning_percent": 40, "critical_percent": 60}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "AREA_BUFFER_INVERTER", "category": "Area", "title": "Buffer and Inverter Count Ratio", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 8.9024, "warning_percent": 15, "critical_percent": 25}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "POWER_DISTRIBUTION", "category": "Power", "title": "Power Component Distribution", "status": "ANALYZED", "severity": "INFO", "priority": null, "evidence": {"total_power_mw": 120, "components_mw": {"internal": 66.0, "switching": 42.0, "leakage": 12.0}, "dominant_component": "internal", "internal_percent": 55.0, "switching_percent": 35.0, "leakage_percent": 10.0}, "recommendations": ["Verify switching activity assumptions.", "Inspect power by hierarchy and cell category.", "Review clock activity and gating opportunities.", "Compare power under equivalent conditions."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "clock_physical": {"schema_version": "1.0", "report_type": "clock_physical_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_a", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "clock_summary": {"clock_count": 2, "clocks": [{"name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ns": 0.062, "skew_ps": 62.0, "latency_ns": 0.25, "skew_percent": 6.2}, {"name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ns": 0.075, "skew_ps": 75.0, "latency_ns": 0.32, "skew_percent": 3.75}], "max_clock_skew_ps": 75.0, "max_clock_skew_percent": 6.2}, "physical_summary": {"routing_overflow_percent": 0.0, "router_drc_violations": 0, "unplaced_instances": 0, "router_drc_status": "NO REPORTED VIOLATIONS", "independent_signoff_verified": false}, "total_observations": 5, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "INFO": 0, "PASS": 5}, "observations": [{"finding_id": "CLOCK_SKEW_1", "category": "Clock", "title": "Clock Skew Screening: core_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 6.2, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ps": 62.0, "latency_ns": 0.25}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "CLOCK_SKEW_2", "category": "Clock", "title": "Clock Skew Screening: bus_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 3.75, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ps": 75.0, "latency_ns": 0.32}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_CONGESTION", "category": "Routing", "title": "Routing Overflow Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0.0, "unit": "%", "warning_threshold": 1, "critical_threshold": 5}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_DRC", "category": "DRC", "title": "Router DRC Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_UNPLACED", "category": "Placement", "title": "Unplaced Instance Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0, "unit": "instances", "warning_threshold": 1, "critical_threshold": 1}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}}, "total_observations": 11, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "INFO": 1, "PASS": 10}, "observations": [{"finding_id": "POWER_DISTRIBUTION", "category": "Power", "title": "Power Component Distribution", "status": "ANALYZED", "severity": "INFO", "priority": null, "evidence": {"total_power_mw": 120, "components_mw": {"internal": 66.0, "switching": 42.0, "leakage": 12.0}, "dominant_component": "internal", "internal_percent": 55.0, "switching_percent": 35.0, "leakage_percent": 10.0}, "recommendations": ["Verify switching activity assumptions.", "Inspect power by hierarchy and cell category.", "Review clock activity and gating opportunities.", "Compare power under equivalent conditions."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "AREA_BUFFER_INVERTER", "category": "Area", "title": "Buffer and Inverter Count Ratio", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 8.9024, "warning_percent": 15, "critical_percent": 25}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "AREA_DENSITY", "category": "Placement", "title": "Placement Density Screening", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 62, "warning_percent": 75, "critical_percent": 85}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "AREA_MACRO", "category": "Area", "title": "Macro Area Contribution", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 38.0, "warning_percent": 40, "critical_percent": 60}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "CLOCK_SKEW_1", "category": "Clock", "title": "Clock Skew Screening: core_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 6.2, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ps": 62.0, "latency_ns": 0.25}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "CLOCK_SKEW_2", "category": "Clock", "title": "Clock Skew Screening: bus_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 3.75, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ps": 75.0, "latency_ns": 0.32}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "PHYSICAL_CONGESTION", "category": "Routing", "title": "Routing Overflow Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0.0, "unit": "%", "warning_threshold": 1, "critical_threshold": 5}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "PHYSICAL_DRC", "category": "DRC", "title": "Router DRC Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "PHYSICAL_UNPLACED", "category": "Placement", "title": "Unplaced Instance Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0, "unit": "instances", "warning_threshold": 1, "critical_threshold": 1}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "TIMING_HOLD", "category": "Timing", "mode": "hold", "title": "Hold Timing Requirements Met", "status": "MET", "severity": "PASS", "priority": null, "evidence": {"wns_ps": 18.0, "tns_ns": 0.0, "violating_paths": 0, "total_paths": 18000, "violation_percent": 0.0, "critical_threshold_ps": -50}, "recommendations": ["Preserve timing margin during later changes.", "Verify all applicable modes and corners."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}, {"finding_id": "TIMING_SETUP", "category": "Timing", "mode": "setup", "title": "Setup Timing Requirements Met", "status": "MET", "severity": "PASS", "priority": null, "evidence": {"wns_ps": 45.0, "tns_ns": 0.0, "violating_paths": 0, "total_paths": 18000, "violation_percent": 0.0, "critical_threshold_ps": -100}, "recommendations": ["Preserve timing margin during later changes.", "Verify all applicable modes and corners."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}], "total_open_findings": 0, "open_findings": [], "pending_verification": ["Complete timing mode and corner coverage", "Detailed timing path investigation", "Power budget and activity verification", "Detailed placement legality verification", "Independent DRC and LVS verification", "Signal integrity verification", "IR drop and electromigration verification"], "signoff_status": "NOT VERIFIED", "safety_policy": {"synthetic_data_only": true, "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false, "automatic_eco_authorized": false}}, "readiness": {"schema_version": "1.0", "report_type": "design_readiness_action_plan", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_a", "source_report_sha256": "a698fb03e334da0c0f269ab2198c56aaaa405322adef6412dd6e95cc897de55d", "readiness_status": "SCREENING PASSED", "screening_status": "NO SCREENING ISSUES", "severity_counts": {"CRITICAL": 0, "HIGH": 0, "INFO": 1, "PASS": 10}, "total_observations": 11, "engineering_actions": 0, "verification_actions": 7, "total_actions": 7, "priority_counts": {"P0": 0, "P1": 0, "P2": 7}, "actions": [{"action_id": "VERIFY_01", "source_finding_id": null, "title": "Complete timing mode and corner coverage", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_02", "source_finding_id": null, "title": "Detailed timing path investigation", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_03", "source_finding_id": null, "title": "Power budget and activity verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_04", "source_finding_id": null, "title": "Detailed placement legality verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_05", "source_finding_id": null, "title": "Independent DRC and LVS verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_06", "source_finding_id": null, "title": "Signal integrity verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_07", "source_finding_id": null, "title": "IR drop and electromigration verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}], "signoff_status": "NOT VERIFIED", "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false, "automatic_eco_authorized": false}}, {"report": {"schema_version": "1.0", "report_type": "unified_engineering_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_b", "stage": "Post Route", "technology_nm": 28, "analysis_status": "COMPLETE", "screening_status": "ISSUES IDENTIFIED", "source_provenance": {"input_sha256": "858d0c0de7dbe6371b588120c9724ebf34af142d2cf00fa188aa9e395e0b1782", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "rule_version": "1.0.0", "rule_qualification": "ILLUSTRATIVE_ONLY"}, "design_metrics": {"data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_b", "technology_nm": 28, "stage": "Post Route", "clock_period_ns": 1.0, "frequency_mhz": 1000.0, "standard_cells": 82000, "macros": 24, "total_instances": 82024, "buffers": 4200, "inverters": 3100, "standard_cell_area_um2": 124000, "macro_area_um2": 76000, "total_area_um2": 200000, "macro_area_percent": 38.0, "buffer_inverter_percent": 8.9024, "placement_density_percent": 74, "setup_wns_ns": -0.035, "setup_wns_ps": -35.0, "setup_tns_ns": -0.672, "setup_violating_paths": 48, "setup_total_paths": 18000, "setup_violation_percent": 0.2667, "setup_status": "VIOLATED", "hold_wns_ns": -0.012, "hold_wns_ps": -12.0, "hold_tns_ns": -0.072, "hold_violating_paths": 15, "hold_total_paths": 18000, "hold_violation_percent": 0.0833, "hold_status": "VIOLATED", "internal_power_mw": 75.9, "internal_power_percent": 55.0, "switching_power_mw": 48.3, "switching_power_percent": 35.0, "leakage_power_mw": 13.8, "leakage_power_percent": 10.0, "total_power_mw": 138, "clock_count": 2, "clocks": [{"name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ns": 0.074, "skew_ps": 74.0, "latency_ns": 0.25, "skew_percent": 7.4}, {"name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ns": 0.075, "skew_ps": 75.0, "latency_ns": 0.32, "skew_percent": 3.75}], "max_clock_skew_ps": 75.0, "max_clock_skew_percent": 7.4, "routing_overflow_percent": 0.0, "router_drc_violations": 3, "unplaced_instances": 0, "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "domain_intelligence": {"timing": {"schema_version": "1.0", "report_type": "timing_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_b", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "timing_status": "VIOLATED", "total_observations": 2, "severity_counts": {"CRITICAL": 0, "HIGH": 2, "INFO": 0, "PASS": 0}, "observations": [{"finding_id": "TIMING_SETUP", "category": "Timing", "mode": "setup", "title": "Setup Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -35.0, "tns_ns": -0.672, "violating_paths": 48, "total_paths": 18000, "violation_percent": 0.2667, "critical_threshold_ps": -100}, "recommendations": ["Inspect the worst setup timing paths.", "Separate cell delay from net delay.", "Review logic depth and high-fanout nets.", "Evaluate sizing, buffering and placement.", "Recheck hold timing after optimization."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "TIMING_HOLD", "category": "Timing", "mode": "hold", "title": "Hold Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -12.0, "tns_ns": -0.072, "violating_paths": 15, "total_paths": 18000, "violation_percent": 0.0833, "critical_threshold_ps": -50}, "recommendations": ["Inspect minimum-delay timing paths.", "Review launch and capture clock latency.", "Evaluate targeted delay-cell insertion.", "Check available setup timing margin.", "Revalidate all applicable timing corners."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "area_power": {"schema_version": "1.0", "report_type": "area_power_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_b", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "area_summary": {"total_area_um2": 200000, "standard_cell_area_um2": 124000, "macro_area_um2": 76000, "macro_area_percent": 38.0, "buffer_inverter_percent": 8.9024, "placement_density_percent": 74}, "power_summary": {"total_power_mw": 138, "components_mw": {"internal": 75.9, "switching": 48.3, "leakage": 13.8}, "dominant_component": "internal", "power_budget_verified": false}, "total_observations": 4, "severity_counts": {"CRITICAL": 0, "HIGH": 0, "INFO": 1, "PASS": 3}, "observations": [{"finding_id": "AREA_DENSITY", "category": "Placement", "title": "Placement Density Screening", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 74, "warning_percent": 75, "critical_percent": 85}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "AREA_MACRO", "category": "Area", "title": "Macro Area Contribution", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 38.0, "warning_percent": 40, "critical_percent": 60}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "AREA_BUFFER_INVERTER", "category": "Area", "title": "Buffer and Inverter Count Ratio", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 8.9024, "warning_percent": 15, "critical_percent": 25}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "POWER_DISTRIBUTION", "category": "Power", "title": "Power Component Distribution", "status": "ANALYZED", "severity": "INFO", "priority": null, "evidence": {"total_power_mw": 138, "components_mw": {"internal": 75.9, "switching": 48.3, "leakage": 13.8}, "dominant_component": "internal", "internal_percent": 55.0, "switching_percent": 35.0, "leakage_percent": 10.0}, "recommendations": ["Verify switching activity assumptions.", "Inspect power by hierarchy and cell category.", "Review clock activity and gating opportunities.", "Compare power under equivalent conditions."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "clock_physical": {"schema_version": "1.0", "report_type": "clock_physical_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_b", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "clock_summary": {"clock_count": 2, "clocks": [{"name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ns": 0.074, "skew_ps": 74.0, "latency_ns": 0.25, "skew_percent": 7.4}, {"name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ns": 0.075, "skew_ps": 75.0, "latency_ns": 0.32, "skew_percent": 3.75}], "max_clock_skew_ps": 75.0, "max_clock_skew_percent": 7.4}, "physical_summary": {"routing_overflow_percent": 0.0, "router_drc_violations": 3, "unplaced_instances": 0, "router_drc_status": "VIOLATED", "independent_signoff_verified": false}, "total_observations": 5, "severity_counts": {"CRITICAL": 0, "HIGH": 1, "INFO": 0, "PASS": 4}, "observations": [{"finding_id": "CLOCK_SKEW_1", "category": "Clock", "title": "Clock Skew Screening: core_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 7.4, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ps": 74.0, "latency_ns": 0.25}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "CLOCK_SKEW_2", "category": "Clock", "title": "Clock Skew Screening: bus_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 3.75, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ps": 75.0, "latency_ns": 0.32}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_CONGESTION", "category": "Routing", "title": "Routing Overflow Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0.0, "unit": "%", "warning_threshold": 1, "critical_threshold": 5}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_DRC", "category": "DRC", "title": "Router DRC Screening", "severity": "HIGH", "status": "REVIEW", "priority": "P1", "evidence": {"value": 3, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "recommendations": ["Inspect violation types and affected layers.", "Review routing geometry around violations.", "Evaluate targeted routing corrections.", "Perform independent physical verification."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_UNPLACED", "category": "Placement", "title": "Unplaced Instance Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0, "unit": "instances", "warning_threshold": 1, "critical_threshold": 1}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}}, "total_observations": 11, "severity_counts": {"CRITICAL": 0, "HIGH": 3, "INFO": 1, "PASS": 7}, "observations": [{"finding_id": "PHYSICAL_DRC", "category": "DRC", "title": "Router DRC Screening", "severity": "HIGH", "status": "REVIEW", "priority": "P1", "evidence": {"value": 3, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "recommendations": ["Inspect violation types and affected layers.", "Review routing geometry around violations.", "Evaluate targeted routing corrections.", "Perform independent physical verification."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "TIMING_HOLD", "category": "Timing", "mode": "hold", "title": "Hold Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -12.0, "tns_ns": -0.072, "violating_paths": 15, "total_paths": 18000, "violation_percent": 0.0833, "critical_threshold_ps": -50}, "recommendations": ["Inspect minimum-delay timing paths.", "Review launch and capture clock latency.", "Evaluate targeted delay-cell insertion.", "Check available setup timing margin.", "Revalidate all applicable timing corners."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}, {"finding_id": "TIMING_SETUP", "category": "Timing", "mode": "setup", "title": "Setup Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -35.0, "tns_ns": -0.672, "violating_paths": 48, "total_paths": 18000, "violation_percent": 0.2667, "critical_threshold_ps": -100}, "recommendations": ["Inspect the worst setup timing paths.", "Separate cell delay from net delay.", "Review logic depth and high-fanout nets.", "Evaluate sizing, buffering and placement.", "Recheck hold timing after optimization."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}, {"finding_id": "POWER_DISTRIBUTION", "category": "Power", "title": "Power Component Distribution", "status": "ANALYZED", "severity": "INFO", "priority": null, "evidence": {"total_power_mw": 138, "components_mw": {"internal": 75.9, "switching": 48.3, "leakage": 13.8}, "dominant_component": "internal", "internal_percent": 55.0, "switching_percent": 35.0, "leakage_percent": 10.0}, "recommendations": ["Verify switching activity assumptions.", "Inspect power by hierarchy and cell category.", "Review clock activity and gating opportunities.", "Compare power under equivalent conditions."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "AREA_BUFFER_INVERTER", "category": "Area", "title": "Buffer and Inverter Count Ratio", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 8.9024, "warning_percent": 15, "critical_percent": 25}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "AREA_DENSITY", "category": "Placement", "title": "Placement Density Screening", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 74, "warning_percent": 75, "critical_percent": 85}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "AREA_MACRO", "category": "Area", "title": "Macro Area Contribution", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 38.0, "warning_percent": 40, "critical_percent": 60}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "CLOCK_SKEW_1", "category": "Clock", "title": "Clock Skew Screening: core_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 7.4, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ps": 74.0, "latency_ns": 0.25}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "CLOCK_SKEW_2", "category": "Clock", "title": "Clock Skew Screening: bus_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 3.75, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ps": 75.0, "latency_ns": 0.32}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "PHYSICAL_CONGESTION", "category": "Routing", "title": "Routing Overflow Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0.0, "unit": "%", "warning_threshold": 1, "critical_threshold": 5}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "PHYSICAL_UNPLACED", "category": "Placement", "title": "Unplaced Instance Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0, "unit": "instances", "warning_threshold": 1, "critical_threshold": 1}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}], "total_open_findings": 3, "open_findings": [{"finding_id": "PHYSICAL_DRC", "category": "DRC", "title": "Router DRC Screening", "severity": "HIGH", "status": "REVIEW", "priority": "P1", "evidence": {"value": 3, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "recommendations": ["Inspect violation types and affected layers.", "Review routing geometry around violations.", "Evaluate targeted routing corrections.", "Perform independent physical verification."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "TIMING_HOLD", "category": "Timing", "mode": "hold", "title": "Hold Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -12.0, "tns_ns": -0.072, "violating_paths": 15, "total_paths": 18000, "violation_percent": 0.0833, "critical_threshold_ps": -50}, "recommendations": ["Inspect minimum-delay timing paths.", "Review launch and capture clock latency.", "Evaluate targeted delay-cell insertion.", "Check available setup timing margin.", "Revalidate all applicable timing corners."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}, {"finding_id": "TIMING_SETUP", "category": "Timing", "mode": "setup", "title": "Setup Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -35.0, "tns_ns": -0.672, "violating_paths": 48, "total_paths": 18000, "violation_percent": 0.2667, "critical_threshold_ps": -100}, "recommendations": ["Inspect the worst setup timing paths.", "Separate cell delay from net delay.", "Review logic depth and high-fanout nets.", "Evaluate sizing, buffering and placement.", "Recheck hold timing after optimization."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}], "pending_verification": ["Complete timing mode and corner coverage", "Detailed timing path investigation", "Power budget and activity verification", "Detailed placement legality verification", "Independent DRC and LVS verification", "Signal integrity verification", "IR drop and electromigration verification"], "signoff_status": "NOT VERIFIED", "safety_policy": {"synthetic_data_only": true, "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false, "automatic_eco_authorized": false}}, "readiness": {"schema_version": "1.0", "report_type": "design_readiness_action_plan", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_b", "source_report_sha256": "8a972ccd39a909111e966aefe9ba99ff15898b89ced13095191764c95a23384f", "readiness_status": "OPTIMIZATION REQUIRED", "screening_status": "ISSUES IDENTIFIED", "severity_counts": {"CRITICAL": 0, "HIGH": 3, "INFO": 1, "PASS": 7}, "total_observations": 11, "engineering_actions": 3, "verification_actions": 7, "total_actions": 10, "priority_counts": {"P0": 0, "P1": 3, "P2": 7}, "actions": [{"action_id": "ACTION_PHYSICAL_DRC", "source_finding_id": "PHYSICAL_DRC", "title": "Router DRC Screening", "category": "DRC", "priority": "P1", "severity": "HIGH", "suggested_owner": "Physical Verification", "status": "OPEN", "evidence": {"value": 3, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "investigation_steps": ["Inspect violation types and affected layers.", "Review routing geometry around violations.", "Evaluate targeted routing corrections.", "Perform independent physical verification."], "acceptance_criteria": ["Router DRC violations = 0", "Complete independent DRC verification"], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "ACTION_TIMING_HOLD", "source_finding_id": "TIMING_HOLD", "title": "Hold Timing Not Closed", "category": "Timing", "priority": "P1", "severity": "HIGH", "suggested_owner": "STA / Physical Design", "status": "OPEN", "evidence": {"wns_ps": -12.0, "tns_ns": -0.072, "violating_paths": 15, "total_paths": 18000, "violation_percent": 0.0833, "critical_threshold_ps": -50}, "investigation_steps": ["Inspect minimum-delay timing paths.", "Review launch and capture clock latency.", "Evaluate targeted delay-cell insertion.", "Check available setup timing margin.", "Revalidate all applicable timing corners."], "acceptance_criteria": ["WNS >= 0 ps", "TNS = 0 ns", "Violating paths = 0", "Verify applicable timing modes and corners"], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "ACTION_TIMING_SETUP", "source_finding_id": "TIMING_SETUP", "title": "Setup Timing Not Closed", "category": "Timing", "priority": "P1", "severity": "HIGH", "suggested_owner": "STA / Physical Design", "status": "OPEN", "evidence": {"wns_ps": -35.0, "tns_ns": -0.672, "violating_paths": 48, "total_paths": 18000, "violation_percent": 0.2667, "critical_threshold_ps": -100}, "investigation_steps": ["Inspect the worst setup timing paths.", "Separate cell delay from net delay.", "Review logic depth and high-fanout nets.", "Evaluate sizing, buffering and placement.", "Recheck hold timing after optimization."], "acceptance_criteria": ["WNS >= 0 ps", "TNS = 0 ns", "Violating paths = 0", "Verify applicable timing modes and corners"], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_01", "source_finding_id": null, "title": "Complete timing mode and corner coverage", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_02", "source_finding_id": null, "title": "Detailed timing path investigation", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_03", "source_finding_id": null, "title": "Power budget and activity verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_04", "source_finding_id": null, "title": "Detailed placement legality verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_05", "source_finding_id": null, "title": "Independent DRC and LVS verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_06", "source_finding_id": null, "title": "Signal integrity verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_07", "source_finding_id": null, "title": "IR drop and electromigration verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}], "signoff_status": "NOT VERIFIED", "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false, "automatic_eco_authorized": false}}, {"report": {"schema_version": "1.0", "report_type": "unified_engineering_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_c", "stage": "Post Route", "technology_nm": 28, "analysis_status": "COMPLETE", "screening_status": "ISSUES IDENTIFIED", "source_provenance": {"input_sha256": "6323a42e4c1565bc5473d06c0768f0e819646886feb57c3df6a1c488c23cc517", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "rule_version": "1.0.0", "rule_qualification": "ILLUSTRATIVE_ONLY"}, "design_metrics": {"data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_c", "technology_nm": 28, "stage": "Post Route", "clock_period_ns": 1.0, "frequency_mhz": 1000.0, "standard_cells": 82000, "macros": 24, "total_instances": 82024, "buffers": 4200, "inverters": 3100, "standard_cell_area_um2": 124000, "macro_area_um2": 76000, "total_area_um2": 200000, "macro_area_percent": 38.0, "buffer_inverter_percent": 8.9024, "placement_density_percent": 88, "setup_wns_ns": -0.18, "setup_wns_ps": -180.0, "setup_tns_ns": -51.84, "setup_violating_paths": 720, "setup_total_paths": 18000, "setup_violation_percent": 4.0, "setup_status": "VIOLATED", "hold_wns_ns": -0.048, "hold_wns_ps": -48.0, "hold_tns_ns": -1.8432, "hold_violating_paths": 96, "hold_total_paths": 18000, "hold_violation_percent": 0.5333, "hold_status": "VIOLATED", "internal_power_mw": 91.85, "internal_power_percent": 55.0, "switching_power_mw": 58.45, "switching_power_percent": 35.0, "leakage_power_mw": 16.7, "leakage_power_percent": 10.0, "total_power_mw": 167, "clock_count": 2, "clocks": [{"name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ns": 0.088, "skew_ps": 88.0, "latency_ns": 0.25, "skew_percent": 8.8}, {"name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ns": 0.075, "skew_ps": 75.0, "latency_ns": 0.32, "skew_percent": 3.75}], "max_clock_skew_ps": 88.0, "max_clock_skew_percent": 8.8, "routing_overflow_percent": 2.6, "router_drc_violations": 27, "unplaced_instances": 0, "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "domain_intelligence": {"timing": {"schema_version": "1.0", "report_type": "timing_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_c", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "timing_status": "VIOLATED", "total_observations": 2, "severity_counts": {"CRITICAL": 1, "HIGH": 1, "INFO": 0, "PASS": 0}, "observations": [{"finding_id": "TIMING_SETUP", "category": "Timing", "mode": "setup", "title": "Setup Timing Not Closed", "status": "VIOLATED", "severity": "CRITICAL", "priority": "P0", "evidence": {"wns_ps": -180.0, "tns_ns": -51.84, "violating_paths": 720, "total_paths": 18000, "violation_percent": 4.0, "critical_threshold_ps": -100}, "recommendations": ["Inspect the worst setup timing paths.", "Separate cell delay from net delay.", "Review logic depth and high-fanout nets.", "Evaluate sizing, buffering and placement.", "Recheck hold timing after optimization."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "TIMING_HOLD", "category": "Timing", "mode": "hold", "title": "Hold Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -48.0, "tns_ns": -1.8432, "violating_paths": 96, "total_paths": 18000, "violation_percent": 0.5333, "critical_threshold_ps": -50}, "recommendations": ["Inspect minimum-delay timing paths.", "Review launch and capture clock latency.", "Evaluate targeted delay-cell insertion.", "Check available setup timing margin.", "Revalidate all applicable timing corners."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "area_power": {"schema_version": "1.0", "report_type": "area_power_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_c", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "area_summary": {"total_area_um2": 200000, "standard_cell_area_um2": 124000, "macro_area_um2": 76000, "macro_area_percent": 38.0, "buffer_inverter_percent": 8.9024, "placement_density_percent": 88}, "power_summary": {"total_power_mw": 167, "components_mw": {"internal": 91.85, "switching": 58.45, "leakage": 16.7}, "dominant_component": "internal", "power_budget_verified": false}, "total_observations": 4, "severity_counts": {"CRITICAL": 1, "HIGH": 0, "INFO": 1, "PASS": 2}, "observations": [{"finding_id": "AREA_DENSITY", "category": "Placement", "title": "Placement Density Screening", "status": "REVIEW", "severity": "CRITICAL", "priority": "P0", "evidence": {"value_percent": 88, "warning_percent": 75, "critical_percent": 85}, "recommendations": ["Inspect local placement density.", "Review macro channels and pin accessibility.", "Evaluate placement blockages and core area.", "Check congestion and timing tradeoffs."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "AREA_MACRO", "category": "Area", "title": "Macro Area Contribution", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 38.0, "warning_percent": 40, "critical_percent": 60}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "AREA_BUFFER_INVERTER", "category": "Area", "title": "Buffer and Inverter Count Ratio", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 8.9024, "warning_percent": 15, "critical_percent": 25}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "POWER_DISTRIBUTION", "category": "Power", "title": "Power Component Distribution", "status": "ANALYZED", "severity": "INFO", "priority": null, "evidence": {"total_power_mw": 167, "components_mw": {"internal": 91.85, "switching": 58.45, "leakage": 16.7}, "dominant_component": "internal", "internal_percent": 55.0, "switching_percent": 35.0, "leakage_percent": 10.0}, "recommendations": ["Verify switching activity assumptions.", "Inspect power by hierarchy and cell category.", "Review clock activity and gating opportunities.", "Compare power under equivalent conditions."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}, "clock_physical": {"schema_version": "1.0", "report_type": "clock_physical_intelligence", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_c", "rule_sha256": "e22c930b8376e6b393b775e50af2fbaa16ceb6dd6609c27e1b600250b2160310", "clock_summary": {"clock_count": 2, "clocks": [{"name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ns": 0.088, "skew_ps": 88.0, "latency_ns": 0.25, "skew_percent": 8.8}, {"name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ns": 0.075, "skew_ps": 75.0, "latency_ns": 0.32, "skew_percent": 3.75}], "max_clock_skew_ps": 88.0, "max_clock_skew_percent": 8.8}, "physical_summary": {"routing_overflow_percent": 2.6, "router_drc_violations": 27, "unplaced_instances": 0, "router_drc_status": "VIOLATED", "independent_signoff_verified": false}, "total_observations": 5, "severity_counts": {"CRITICAL": 1, "HIGH": 1, "INFO": 0, "PASS": 3}, "observations": [{"finding_id": "CLOCK_SKEW_1", "category": "Clock", "title": "Clock Skew Screening: core_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 8.8, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ps": 88.0, "latency_ns": 0.25}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "CLOCK_SKEW_2", "category": "Clock", "title": "Clock Skew Screening: bus_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 3.75, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ps": 75.0, "latency_ns": 0.32}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_CONGESTION", "category": "Routing", "title": "Routing Overflow Screening", "severity": "HIGH", "status": "REVIEW", "priority": "P1", "evidence": {"value": 2.6, "unit": "%", "warning_threshold": 1, "critical_threshold": 5}, "recommendations": ["Inspect local routing congestion hotspots.", "Review macro channels and pin accessibility.", "Evaluate placement density and routing resources.", "Recheck timing after congestion optimization."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_DRC", "category": "DRC", "title": "Router DRC Screening", "severity": "CRITICAL", "status": "REVIEW", "priority": "P0", "evidence": {"value": 27, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "recommendations": ["Inspect violation types and affected layers.", "Review routing geometry around violations.", "Evaluate targeted routing corrections.", "Perform independent physical verification."], "root_cause_verified": false, "automatic_eco_authorized": false}, {"finding_id": "PHYSICAL_UNPLACED", "category": "Placement", "title": "Unplaced Instance Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0, "unit": "instances", "warning_threshold": 1, "critical_threshold": 1}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false}], "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false}}, "total_observations": 11, "severity_counts": {"CRITICAL": 3, "HIGH": 2, "INFO": 1, "PASS": 5}, "observations": [{"finding_id": "AREA_DENSITY", "category": "Placement", "title": "Placement Density Screening", "status": "REVIEW", "severity": "CRITICAL", "priority": "P0", "evidence": {"value_percent": 88, "warning_percent": 75, "critical_percent": 85}, "recommendations": ["Inspect local placement density.", "Review macro channels and pin accessibility.", "Evaluate placement blockages and core area.", "Check congestion and timing tradeoffs."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "PHYSICAL_DRC", "category": "DRC", "title": "Router DRC Screening", "severity": "CRITICAL", "status": "REVIEW", "priority": "P0", "evidence": {"value": 27, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "recommendations": ["Inspect violation types and affected layers.", "Review routing geometry around violations.", "Evaluate targeted routing corrections.", "Perform independent physical verification."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "TIMING_SETUP", "category": "Timing", "mode": "setup", "title": "Setup Timing Not Closed", "status": "VIOLATED", "severity": "CRITICAL", "priority": "P0", "evidence": {"wns_ps": -180.0, "tns_ns": -51.84, "violating_paths": 720, "total_paths": 18000, "violation_percent": 4.0, "critical_threshold_ps": -100}, "recommendations": ["Inspect the worst setup timing paths.", "Separate cell delay from net delay.", "Review logic depth and high-fanout nets.", "Evaluate sizing, buffering and placement.", "Recheck hold timing after optimization."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}, {"finding_id": "PHYSICAL_CONGESTION", "category": "Routing", "title": "Routing Overflow Screening", "severity": "HIGH", "status": "REVIEW", "priority": "P1", "evidence": {"value": 2.6, "unit": "%", "warning_threshold": 1, "critical_threshold": 5}, "recommendations": ["Inspect local routing congestion hotspots.", "Review macro channels and pin accessibility.", "Evaluate placement density and routing resources.", "Recheck timing after congestion optimization."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "TIMING_HOLD", "category": "Timing", "mode": "hold", "title": "Hold Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -48.0, "tns_ns": -1.8432, "violating_paths": 96, "total_paths": 18000, "violation_percent": 0.5333, "critical_threshold_ps": -50}, "recommendations": ["Inspect minimum-delay timing paths.", "Review launch and capture clock latency.", "Evaluate targeted delay-cell insertion.", "Check available setup timing margin.", "Revalidate all applicable timing corners."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}, {"finding_id": "POWER_DISTRIBUTION", "category": "Power", "title": "Power Component Distribution", "status": "ANALYZED", "severity": "INFO", "priority": null, "evidence": {"total_power_mw": 167, "components_mw": {"internal": 91.85, "switching": 58.45, "leakage": 16.7}, "dominant_component": "internal", "internal_percent": 55.0, "switching_percent": 35.0, "leakage_percent": 10.0}, "recommendations": ["Verify switching activity assumptions.", "Inspect power by hierarchy and cell category.", "Review clock activity and gating opportunities.", "Compare power under equivalent conditions."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "AREA_BUFFER_INVERTER", "category": "Area", "title": "Buffer and Inverter Count Ratio", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 8.9024, "warning_percent": 15, "critical_percent": 25}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "AREA_MACRO", "category": "Area", "title": "Macro Area Contribution", "status": "WITHIN SCREENING LIMITS", "severity": "PASS", "priority": null, "evidence": {"value_percent": 38.0, "warning_percent": 40, "critical_percent": 60}, "recommendations": ["Continue monitoring this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "CLOCK_SKEW_1", "category": "Clock", "title": "Clock Skew Screening: core_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 8.8, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "core_clk", "period_ns": 1.0, "frequency_mhz": 1000.0, "skew_ps": 88.0, "latency_ns": 0.25}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "CLOCK_SKEW_2", "category": "Clock", "title": "Clock Skew Screening: bus_clk", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 3.75, "unit": "%", "warning_threshold": 10, "critical_threshold": 20, "clock_name": "bus_clk", "period_ns": 2.0, "frequency_mhz": 500.0, "skew_ps": 75.0, "latency_ns": 0.32}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "PHYSICAL_UNPLACED", "category": "Placement", "title": "Unplaced Instance Screening", "severity": "PASS", "status": "WITHIN SCREENING LIMITS", "priority": null, "evidence": {"value": 0, "unit": "instances", "warning_threshold": 1, "critical_threshold": 1}, "recommendations": ["Preserve and monitor this metric."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}], "total_open_findings": 5, "open_findings": [{"finding_id": "AREA_DENSITY", "category": "Placement", "title": "Placement Density Screening", "status": "REVIEW", "severity": "CRITICAL", "priority": "P0", "evidence": {"value_percent": 88, "warning_percent": 75, "critical_percent": 85}, "recommendations": ["Inspect local placement density.", "Review macro channels and pin accessibility.", "Evaluate placement blockages and core area.", "Check congestion and timing tradeoffs."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "area_power"}, {"finding_id": "PHYSICAL_DRC", "category": "DRC", "title": "Router DRC Screening", "severity": "CRITICAL", "status": "REVIEW", "priority": "P0", "evidence": {"value": 27, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "recommendations": ["Inspect violation types and affected layers.", "Review routing geometry around violations.", "Evaluate targeted routing corrections.", "Perform independent physical verification."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "TIMING_SETUP", "category": "Timing", "mode": "setup", "title": "Setup Timing Not Closed", "status": "VIOLATED", "severity": "CRITICAL", "priority": "P0", "evidence": {"wns_ps": -180.0, "tns_ns": -51.84, "violating_paths": 720, "total_paths": 18000, "violation_percent": 4.0, "critical_threshold_ps": -100}, "recommendations": ["Inspect the worst setup timing paths.", "Separate cell delay from net delay.", "Review logic depth and high-fanout nets.", "Evaluate sizing, buffering and placement.", "Recheck hold timing after optimization."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}, {"finding_id": "PHYSICAL_CONGESTION", "category": "Routing", "title": "Routing Overflow Screening", "severity": "HIGH", "status": "REVIEW", "priority": "P1", "evidence": {"value": 2.6, "unit": "%", "warning_threshold": 1, "critical_threshold": 5}, "recommendations": ["Inspect local routing congestion hotspots.", "Review macro channels and pin accessibility.", "Evaluate placement density and routing resources.", "Recheck timing after congestion optimization."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "clock_physical"}, {"finding_id": "TIMING_HOLD", "category": "Timing", "mode": "hold", "title": "Hold Timing Not Closed", "status": "VIOLATED", "severity": "HIGH", "priority": "P1", "evidence": {"wns_ps": -48.0, "tns_ns": -1.8432, "violating_paths": 96, "total_paths": 18000, "violation_percent": 0.5333, "critical_threshold_ps": -50}, "recommendations": ["Inspect minimum-delay timing paths.", "Review launch and capture clock latency.", "Evaluate targeted delay-cell insertion.", "Check available setup timing margin.", "Revalidate all applicable timing corners."], "root_cause_verified": false, "automatic_eco_authorized": false, "source_domain": "timing"}], "pending_verification": ["Complete timing mode and corner coverage", "Detailed timing path investigation", "Power budget and activity verification", "Detailed placement legality verification", "Independent DRC and LVS verification", "Signal integrity verification", "IR drop and electromigration verification"], "signoff_status": "NOT VERIFIED", "safety_policy": {"synthetic_data_only": true, "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false, "automatic_eco_authorized": false}}, "readiness": {"schema_version": "1.0", "report_type": "design_readiness_action_plan", "data_origin": "SYNTHETIC", "design": "DEMO_SOC", "run_id": "run_c", "source_report_sha256": "97ad7f2423766061460431fe4a95d3b6fca48240cadb5c5bfe0e158e7835269d", "readiness_status": "CRITICAL ISSUES", "screening_status": "ISSUES IDENTIFIED", "severity_counts": {"CRITICAL": 3, "HIGH": 2, "INFO": 1, "PASS": 5}, "total_observations": 11, "engineering_actions": 5, "verification_actions": 7, "total_actions": 12, "priority_counts": {"P0": 3, "P1": 2, "P2": 7}, "actions": [{"action_id": "ACTION_AREA_DENSITY", "source_finding_id": "AREA_DENSITY", "title": "Placement Density Screening", "category": "Placement", "priority": "P0", "severity": "CRITICAL", "suggested_owner": "Physical Design", "status": "OPEN", "evidence": {"value_percent": 88, "warning_percent": 75, "critical_percent": 85}, "investigation_steps": ["Inspect local placement density.", "Review macro channels and pin accessibility.", "Evaluate placement blockages and core area.", "Check congestion and timing tradeoffs."], "acceptance_criteria": ["Re-evaluate against configured screening limits", "Verify timing, power and physical tradeoffs", "Document supporting engineering evidence"], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "ACTION_PHYSICAL_DRC", "source_finding_id": "PHYSICAL_DRC", "title": "Router DRC Screening", "category": "DRC", "priority": "P0", "severity": "CRITICAL", "suggested_owner": "Physical Verification", "status": "OPEN", "evidence": {"value": 27, "unit": "violations", "warning_threshold": 1, "critical_threshold": 10, "independent_signoff_verified": false}, "investigation_steps": ["Inspect violation types and affected layers.", "Review routing geometry around violations.", "Evaluate targeted routing corrections.", "Perform independent physical verification."], "acceptance_criteria": ["Router DRC violations = 0", "Complete independent DRC verification"], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "ACTION_TIMING_SETUP", "source_finding_id": "TIMING_SETUP", "title": "Setup Timing Not Closed", "category": "Timing", "priority": "P0", "severity": "CRITICAL", "suggested_owner": "STA / Physical Design", "status": "OPEN", "evidence": {"wns_ps": -180.0, "tns_ns": -51.84, "violating_paths": 720, "total_paths": 18000, "violation_percent": 4.0, "critical_threshold_ps": -100}, "investigation_steps": ["Inspect the worst setup timing paths.", "Separate cell delay from net delay.", "Review logic depth and high-fanout nets.", "Evaluate sizing, buffering and placement.", "Recheck hold timing after optimization."], "acceptance_criteria": ["WNS >= 0 ps", "TNS = 0 ns", "Violating paths = 0", "Verify applicable timing modes and corners"], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "ACTION_PHYSICAL_CONGESTION", "source_finding_id": "PHYSICAL_CONGESTION", "title": "Routing Overflow Screening", "category": "Routing", "priority": "P1", "severity": "HIGH", "suggested_owner": "Physical Design", "status": "OPEN", "evidence": {"value": 2.6, "unit": "%", "warning_threshold": 1, "critical_threshold": 5}, "investigation_steps": ["Inspect local routing congestion hotspots.", "Review macro channels and pin accessibility.", "Evaluate placement density and routing resources.", "Recheck timing after congestion optimization."], "acceptance_criteria": ["Re-evaluate against configured screening limits", "Verify timing, power and physical tradeoffs", "Document supporting engineering evidence"], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "ACTION_TIMING_HOLD", "source_finding_id": "TIMING_HOLD", "title": "Hold Timing Not Closed", "category": "Timing", "priority": "P1", "severity": "HIGH", "suggested_owner": "STA / Physical Design", "status": "OPEN", "evidence": {"wns_ps": -48.0, "tns_ns": -1.8432, "violating_paths": 96, "total_paths": 18000, "violation_percent": 0.5333, "critical_threshold_ps": -50}, "investigation_steps": ["Inspect minimum-delay timing paths.", "Review launch and capture clock latency.", "Evaluate targeted delay-cell insertion.", "Check available setup timing margin.", "Revalidate all applicable timing corners."], "acceptance_criteria": ["WNS >= 0 ps", "TNS = 0 ns", "Violating paths = 0", "Verify applicable timing modes and corners"], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_01", "source_finding_id": null, "title": "Complete timing mode and corner coverage", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_02", "source_finding_id": null, "title": "Detailed timing path investigation", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_03", "source_finding_id": null, "title": "Power budget and activity verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_04", "source_finding_id": null, "title": "Detailed placement legality verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_05", "source_finding_id": null, "title": "Independent DRC and LVS verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_06", "source_finding_id": null, "title": "Signal integrity verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}, {"action_id": "VERIFY_07", "source_finding_id": null, "title": "IR drop and electromigration verification", "category": "Verification", "priority": "P2", "severity": "INFO", "suggested_owner": "Relevant Engineering Team", "status": "PENDING VERIFICATION", "evidence": {}, "investigation_steps": ["Collect applicable verification evidence.", "Review results against approved requirements."], "acceptance_criteria": ["Document and review verification results."], "root_cause_verified": false, "automatic_execution": false}], "signoff_status": "NOT VERIFIED", "independent_signoff_verified": false, "tapeout_approval": false, "actual_llm_inference": false, "automatic_eco_authorized": false}}]
+</script>
+
+<script>
+const reports = JSON.parse(
+    document.getElementById("dashboard-data").textContent
+);
+
+const el = id => document.getElementById(id);
+
+const esc = value => String(value ?? "—")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+
+const colors = {
+    CRITICAL: "#f87171",
+    HIGH: "#fb923c",
+    INFO: "#38bdf8",
+    PASS: "#34d399"
+};
+
+function table(headers, rows) {
+    return `<table>
+    <thead><tr>
+    ${headers.map(h=>`<th>${esc(h)}</th>`).join("")}
+    </tr></thead>
+    <tbody>
+    ${rows.map(row=>`<tr>${
+        row.map(c=>`<td>${c}</td>`).join("")
+    }</tr>`).join("")}
+    </tbody></table>`;
+}
+
+function status(value) {
+    return `<strong class="${esc(value)}">
+    ${esc(value)}</strong>`;
+}
+
+function details(title, content) {
+    return `<details>
+    <summary>${esc(title)}</summary>
+    <p>${esc(content)}</p>
+    </details>`;
+}
+
+function bar(label,value,max,color,unit="") {
+    const width = Math.max(
+        0, Math.min(100, value/max*100)
+    );
+
+    return `<div class="bar-label">
+    <span>${esc(label)}</span>
+    <strong>${esc(value)}${esc(unit)}</strong>
+    </div>
+    <div class="bar-track">
+    <div class="bar-fill"
+    style="width:${width}%;background:${color}">
+    </div></div>`;
+}
+
+function kpi(label,value,note,color="") {
+    return `<div class="kpi">
+    <div class="kpi-label">${esc(label)}</div>
+    <div class="kpi-value" style="color:${color}">
+    ${esc(value)}</div>
+    <div class="kpi-note">${esc(note)}</div>
+    </div>`;
+}
+
+function current() {
+    return reports[Number(el("runSelect").value)];
+}
+
+reports.forEach((item,index)=>{
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = item.report.run_id.toUpperCase();
+    el("runSelect").appendChild(option);
+});
+
+function renderFindings() {
+    const r = current().report;
+    const filter = el("severityFilter").value;
+    const search = el("search").value.toLowerCase();
+
+    const rows = r.observations.filter(f =>
+        (filter==="ALL" || f.severity===filter) &&
+        JSON.stringify(f).toLowerCase().includes(search)
+    );
+
+    el("findings").innerHTML = table(
+        ["Finding","Category","Severity","Priority",
+         "Status","Evidence","Recommendations"],
+        rows.map(f=>[
+            esc(f.title),
+            esc(f.category),
+            status(f.severity),
+            status(f.priority ?? "—"),
+            esc(f.status),
+            details("View evidence",
+                JSON.stringify(f.evidence,null,2)),
+            details("View recommendations",
+                f.recommendations.join("\n"))
+        ])
+    );
+}
+
+function renderActions() {
+    const filter = el("priorityFilter").value;
+
+    const rows = current().readiness.actions.filter(a =>
+        filter==="ALL" || a.priority===filter
+    );
+
+    el("actions").innerHTML = table(
+        ["Priority","Action","Suggested Owner",
+         "Status","Investigation","Acceptance Criteria"],
+        rows.map(a=>[
+            status(a.priority),
+            esc(a.title),
+            esc(a.suggested_owner),
+            esc(a.status),
+            details("Investigation steps",
+                a.investigation_steps.join("\n")),
+            details("Acceptance criteria",
+                a.acceptance_criteria.join("\n"))
+        ])
+    );
+}
+
+function render() {
+    const {report:r,readiness:a} = current();
+    const m = r.design_metrics;
+
+    el("readiness").textContent = a.readiness_status;
+
+    el("kpis").innerHTML = [
+        kpi("Setup WNS",m.setup_wns_ps+" ps",
+            m.setup_status,
+            m.setup_wns_ps<0?colors.CRITICAL:colors.PASS),
+        kpi("Hold WNS",m.hold_wns_ps+" ps",
+            m.hold_status,
+            m.hold_wns_ps<0?colors.CRITICAL:colors.PASS),
+        kpi("Placement Density",
+            m.placement_density_percent+"%","Synthetic run"),
+        kpi("Total Power",m.total_power_mw+" mW",
+            "Budget not verified"),
+        kpi("Router DRC",m.router_drc_violations,
+            "Router-level metric"),
+        kpi("Open Findings",r.total_open_findings,
+            a.total_actions+" total actions"),
+        kpi("Total Instances",
+            m.total_instances.toLocaleString(),
+            m.macros+" macros"),
+        kpi("Clock Domains",m.clock_count,
+            "Multi-clock analysis")
+    ].join("");
+
+    el("severityChart").innerHTML =
+        Object.entries(r.severity_counts)
+        .map(([name,value])=>
+            bar(name,value,r.total_observations,colors[name])
+        ).join("");
+
+    el("powerChart").innerHTML =
+        ["internal","switching","leakage"]
+        .map((name,i)=>
+            bar(name,m[name+"_power_mw"],
+                m.total_power_mw||1,
+                ["#38bdf8","#818cf8","#34d399"][i],
+                " mW")
+        ).join("");
+
+    el("comparison").innerHTML = table(
+        ["Run","Density (%)","Setup WNS (ps)",
+         "Hold WNS (ps)","Power (mW)","DRC",
+         "Critical","Readiness"],
+        reports.map(item=>{
+            const x=item.report.design_metrics;
+            return [
+                esc(item.report.run_id),
+                esc(x.placement_density_percent),
+                esc(x.setup_wns_ps),
+                esc(x.hold_wns_ps),
+                esc(x.total_power_mw),
+                esc(x.router_drc_violations),
+                esc(item.report.severity_counts.CRITICAL),
+                esc(item.readiness.readiness_status)
+            ];
+        })
+    );
+
+    el("densityChart").innerHTML = reports.map(item=>
+        bar(item.report.run_id,
+            item.report.design_metrics.placement_density_percent,
+            100,"#38bdf8","%")
+    ).join("");
+
+    const maxPower=Math.max(1,...reports.map(item=>
+        item.report.design_metrics.total_power_mw
+    ));
+
+    el("powerComparison").innerHTML = reports.map(item=>
+        bar(item.report.run_id,
+            item.report.design_metrics.total_power_mw,
+            maxPower,"#818cf8"," mW")
+    ).join("");
+
+    el("timing").innerHTML = table(
+        ["Mode","WNS (ps)","TNS (ns)",
+         "Violating Paths","Total Paths","Status"],
+        ["setup","hold"].map(mode=>[
+            esc(mode.toUpperCase()),
+            esc(m[mode+"_wns_ps"]),
+            esc(m[mode+"_tns_ns"]),
+            esc(m[mode+"_violating_paths"]),
+            esc(m[mode+"_total_paths"]),
+            status(m[mode+"_status"])
+        ])
+    );
+
+    el("clocks").innerHTML = table(
+        ["Clock","Period (ns)","Frequency (MHz)",
+         "Skew (ps)","Skew Ratio (%)","Latency (ns)"],
+        m.clocks.map(c=>[
+            esc(c.name),esc(c.period_ns),
+            esc(c.frequency_mhz),esc(c.skew_ps),
+            esc(c.skew_percent),esc(c.latency_ns)
+        ])
+    );
+
+    el("physical").innerHTML = table(
+        ["Metric","Value"],
+        [
+            ["Routing Overflow (%)",
+             esc(m.routing_overflow_percent)],
+            ["Router DRC Violations",
+             esc(m.router_drc_violations)],
+            ["Unplaced Instances",
+             esc(m.unplaced_instances)],
+            ["Independent Signoff","NOT VERIFIED"]
+        ]
+    );
+
+    el("provenance").innerHTML = table(
+        ["Property","Value"],
+        [
+            ["Data Origin","SYNTHETIC"],
+            ["Signoff Status","NOT VERIFIED"],
+            ["Actual LLM Inference","False"],
+            ["Automatic ECO Execution","False"],
+            ...Object.entries(r.source_provenance)
+                .map(([k,v])=>[esc(k),esc(v)])
+        ]
+    );
+
+    renderFindings();
+    renderActions();
+}
+
+el("runSelect").addEventListener("change",render);
+el("severityFilter").addEventListener("change",renderFindings);
+el("search").addEventListener("input",renderFindings);
+el("priorityFilter").addEventListener("change",renderActions);
+
+render();
+</script>
+
+</body>
+</html>
